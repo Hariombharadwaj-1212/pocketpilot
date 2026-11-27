@@ -137,8 +137,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section id="setupRequired" class="card setup-card" hidden>
     <div class="eyebrow">ONE LAST SETUP STEP</div>
-    <h1>Connect your savings securely</h1>
-    <p>This site needs its Supabase project URL and public anon key. Add <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> to your Netlify or Vercel environment, then redeploy. Your database must use the included row-level security policies.</p>
+    <h1>Connect PocketPilot</h1>
+    <p>This site needs its hosted API address. Set <code>BACKEND_URL</code> in Vercel to your Render API URL, then redeploy. Your API must be connected to PostgreSQL.</p>
   </section>
 </main>
 </div>
@@ -157,25 +157,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div class="modal-back" id="authModal"><form class="modal" id="authForm">
   <h2 id="authTitle">Welcome back</h2><p id="authDescription">Sign in to see your personal PocketPilot dashboard.</p>
   <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
-  <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+  <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="10" required placeholder="At least 10 characters"></div>
   <div class="modal-actions"><button class="add-btn" id="authSubmit" type="submit">Sign in</button></div>
   <button class="auth-switch" id="authToggle" type="button">New here? Create an account</button>
 </form></div>
 <div class="toast" id="toast"></div>
 <script src="/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const defaults={budget:8000,goal:2000,transactions:[],contributions:[]};
 let data={...defaults};
 const $=id=>document.getElementById(id);
 const config=window.POCKETPILOT_CONFIG||{};
-const supabaseEnabled=Boolean(config.supabaseUrl&&config.supabaseAnonKey);
+const apiBaseUrl=String(config.apiBaseUrl||'').replace(/\/+$/,'');
+const remoteApi=Boolean(apiBaseUrl);
 const localMode=['localhost','127.0.0.1'].includes(location.hostname);
-let supabaseClient=null,currentUser=null,authMode='signin';
-if(supabaseEnabled){
- if(!window.supabase||!window.supabase.createClient)throw new Error('Supabase client did not load.');
- supabaseClient=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey);
-}
+let currentUser=null,sessionToken=localStorage.getItem('pocketpilot_token')||'',authMode='signin';
 const rupees=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const icons={Food:'🍜',Travel:'🚌',College:'📚',Shopping:'🛍️',Recharge:'📱',Entertainment:'🎬',Other:'✨'};
 const today=new Date(); const iso=d=>{let x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)};
@@ -183,74 +179,50 @@ $('todayDate').textContent=today.toLocaleDateString('en-IN',{weekday:'short',day
 $('greeting').textContent=(today.getHours()<12?'Good morning':today.getHours()<17?'Good afternoon':'Good evening')+' 👋';
 $('spentDate').value=iso(today);
 $('contributionDate').value=iso(today);
-function checkSupabaseError(error){if(error)throw new Error(error.message||'Could not connect to your account data.')}
-async function supabaseState(){
- const userId=currentUser.id;
- let {data:settings,error}=await supabaseClient.from('settings').select('budget,goal').eq('user_id',userId).maybeSingle();
- checkSupabaseError(error);
- if(!settings){
-  const result=await supabaseClient.from('settings').upsert({user_id:userId},{onConflict:'user_id'}).select('budget,goal').single();
-  checkSupabaseError(result.error);settings=result.data;
- }
- const [txResult,savingsResult]=await Promise.all([
-  supabaseClient.from('transactions').select('id,title,amount,category,spent_date').eq('user_id',userId).order('spent_date',{ascending:false}).order('id',{ascending:false}),
-  supabaseClient.from('savings_contributions').select('id,amount,contributed_date').eq('user_id',userId).order('contributed_date',{ascending:false}).order('id',{ascending:false})
- ]);
- checkSupabaseError(txResult.error);checkSupabaseError(savingsResult.error);
- return {
-  budget:Number(settings.budget),goal:Number(settings.goal),
-  transactions:txResult.data.map(t=>({id:t.id,title:t.title,amount:Number(t.amount),category:t.category,date:t.spent_date})),
-  contributions:savingsResult.data.map(c=>({id:c.id,amount:Number(c.amount),date:c.contributed_date}))
- };
+async function requestJson(path,options={},token=''){
+ const headers={...(options.headers||{})};
+ if(token)headers.Authorization='Bearer '+token;
+ if(options.body&&!headers['Content-Type'])headers['Content-Type']='application/json';
+ const response=await fetch((remoteApi?apiBaseUrl:'')+path,{...options,headers});
+ const body=await response.json();
+ if(!response.ok){const error=new Error(body.error||'The request could not be completed.');error.status=response.status;throw error}
+ return body;
 }
-async function api(path,options){
- if(!supabaseEnabled){
-  if(!localMode)throw new Error('This site needs Supabase configuration before it can load data.');
-  const response=await fetch(path,options),body=await response.json();
-  if(!response.ok)throw new Error(body.error||'The request could not be completed.');
-  return body;
+async function api(path,options={}){
+ if(!remoteApi){
+  if(!localMode)throw new Error('Set BACKEND_URL in Vercel to connect the hosted API.');
+  return requestJson(path,options);
  }
- if(!currentUser)throw new Error('Sign in to access your PocketPilot data.');
- const payload=options&&options.body?JSON.parse(options.body):{};
- let result;
- if(path==='/api/state'&&(!options||!options.method))return supabaseState();
- if(path==='/api/transactions'&&options.method==='POST'){
-  result=await supabaseClient.from('transactions').insert({user_id:currentUser.id,title:payload.title,amount:payload.amount,category:payload.category,spent_date:payload.date});
- }else if(path==='/api/savings'&&options.method==='POST'){
-  result=await supabaseClient.from('savings_contributions').insert({user_id:currentUser.id,amount:payload.amount,contributed_date:payload.date});
- }else if(path==='/api/budget'&&options.method==='PUT'){
-  result=await supabaseClient.from('settings').upsert({user_id:currentUser.id,budget:payload.budget,goal:payload.goal},{onConflict:'user_id'});
- }else{
-  throw new Error('Unsupported request.');
- }
- checkSupabaseError(result.error);
- return supabaseState();
+ if(!currentUser||!sessionToken)throw new Error('Sign in to access your PocketPilot data.');
+ return requestJson(path,options,sessionToken);
 }
 async function loadData(){data=await api('/api/state');render()}
 function setDataControls(enabled){
  ['addExpense','editBudget','goalsEditBudget','contributionAmount','contributionDate','contributionSubmit'].forEach(id=>$(id).disabled=!enabled);
 }
-function setAuthSession(session,dataLoaded){
- currentUser=session?session.user:null;
- $('authModal').classList.toggle('show',supabaseEnabled&&!currentUser);
- $('accountArea').hidden=!(supabaseEnabled&&currentUser);
+function setAuthSession(user,dataLoaded){
+ currentUser=user||null;
+ $('authModal').classList.toggle('show',remoteApi&&!currentUser);
+ $('accountArea').hidden=!(remoteApi&&currentUser);
  $('accountEmail').textContent=currentUser?currentUser.email:'';
  $('avatar').textContent=currentUser&&currentUser.email?currentUser.email.charAt(0).toUpperCase():'S';
- setDataControls((localMode&&!supabaseEnabled)||Boolean(currentUser&&dataLoaded));
+ setDataControls((localMode&&!remoteApi)||Boolean(currentUser&&dataLoaded));
 }
 async function initializeApp(){
- if(!supabaseEnabled){
+ if(!remoteApi){
   if(!localMode){$('dashboardPage').hidden=true;$('goalsPage').hidden=true;$('setupRequired').hidden=false;return}
   setDataControls(false);await loadData();setDataControls(true);return;
  }
- const {data:sessionData,error}=await supabaseClient.auth.getSession();
- checkSupabaseError(error);setAuthSession(sessionData.session,false);
- if(sessionData.session){await loadData();setDataControls(true)}
- supabaseClient.auth.onAuthStateChange((event,session)=>{
-  const previousUserId=currentUser?currentUser.id:null,nextUserId=session&&session.user?session.user.id:null;setAuthSession(session,nextUserId===previousUserId&&Boolean(nextUserId));
-  if(event==='SIGNED_OUT'){data={...defaults};render();return}
-  if(session&&session.user.id!==previousUserId)setTimeout(async()=>{try{await loadData();setDataControls(true)}catch(error){toast(error.message)}},0);
- });
+ if(!sessionToken){setAuthSession(null,false);return}
+ try{
+  const result=await requestJson('/api/me',{},sessionToken);
+  setAuthSession(result,false);
+  await loadData();setDataControls(true);
+ }catch(error){
+  if(error.status===401){sessionToken='';localStorage.removeItem('pocketpilot_token')}
+  setAuthSession(null,false);
+  if(error.status!==401)toast(error.message);
+ }
 }
 function monthTx(){return data.transactions.filter(t=>{let d=new Date(t.date+'T12:00:00');return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()})}
 function render(){
@@ -289,9 +261,9 @@ $('cancelBudget').onclick=()=>modal('budgetModal',false);$('budgetModal').onclic
 $('budgetForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button[type="submit"]');button.disabled=true;try{data=await api('/api/budget',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({budget:$('budgetInput').value,goal:$('goalInput').value})});render();modal('budgetModal',false);toast('Your budget was updated')}catch(error){toast(error.message)}finally{button.disabled=false}};
 $('goalsEditBudget').onclick=()=>{$('budgetInput').value=data.budget;$('goalInput').value=data.goal;modal('budgetModal',true)};
 $('contributionForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button[type="submit"]');button.disabled=true;try{data=await api('/api/savings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:$('contributionAmount').value,date:$('contributionDate').value})});render();e.target.reset();$('contributionDate').value=iso(today);toast('Savings contribution added!')}catch(error){toast(error.message)}finally{button.disabled=false}};
-$('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;try{const credentials={email:$('authEmail').value.trim(),password:$('authPassword').value};const result=authMode==='signup'?await supabaseClient.auth.signUp(credentials):await supabaseClient.auth.signInWithPassword(credentials);checkSupabaseError(result.error);if(authMode==='signup'&&!result.data.session)toast('Check your email to confirm your new account.')}catch(error){toast(error.message)}finally{button.disabled=false}};
+$('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;try{const credentials={email:$('authEmail').value.trim(),password:$('authPassword').value};const result=await requestJson(authMode==='signup'?'/api/register':'/api/login',{method:'POST',body:JSON.stringify(credentials)});sessionToken=result.token;localStorage.setItem('pocketpilot_token',sessionToken);setAuthSession(result.user,false);await loadData();setDataControls(true);modal('authModal',false);toast(authMode==='signup'?'Your account is ready!':'Welcome back!')}catch(error){toast(error.message)}finally{button.disabled=false}};
 $('authToggle').onclick=()=>{authMode=authMode==='signin'?'signup':'signin';$('authTitle').textContent=authMode==='signup'?'Create your account':'Welcome back';$('authDescription').textContent=authMode==='signup'?'Your budget and savings stay private to your account.':'Sign in to see your personal PocketPilot dashboard.';$('authSubmit').textContent=authMode==='signup'?'Create account':'Sign in';$('authPassword').autocomplete=authMode==='signup'?'new-password':'current-password';$('authToggle').textContent=authMode==='signup'?'Already have an account? Sign in':'New here? Create an account'};
-$('signOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message)};
+$('signOut').onclick=async()=>{try{await requestJson('/api/logout',{method:'POST'},sessionToken);sessionToken='';localStorage.removeItem('pocketpilot_token');data={...defaults};render();setAuthSession(null,false)}catch(error){toast(error.message)}};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');let view=b.dataset.view;$('goalsPage').hidden=view!=='goals';$('dashboardPage').hidden=view==='goals';if(view==='transactions')document.querySelector('.lower').scrollIntoView({behavior:'smooth'});else if(view==='budget')document.querySelector('.content').scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'})});
 setDataControls(false);
 initializeApp().catch(error=>{setDataControls(false);toast(error.message)});
