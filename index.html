@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PocketPilot — Your student money dashboard</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#7b8497;--line:#e9edf4;--purple:#6558e8;--purple2:#8a7ff2;--green:#1eaa78;--red:#e35b6f;--amber:#e6a23c;--shadow:0 12px 35px rgba(30,40,80,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#17172d;color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:30px}.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;padding:0 10px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#9c8cff,#5b4de0);display:grid;place-items:center;font-size:21px}.nav-label{font-size:10px;letter-spacing:1.5px;color:#8585a4;padding:0 12px;margin-bottom:9px}.nav{display:grid;gap:6px}.nav button{background:transparent;color:#aaaac3;text-align:left;padding:12px;border-radius:11px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#2a2948;color:white}.nav .ico{width:20px;text-align:center}.side-note{margin-top:auto;background:#252441;padding:17px;border-radius:16px;color:#bdbbd7;font-size:12px}.side-note strong{display:block;color:#fff;font-size:14px;margin-bottom:5px}
+main{padding:30px 4vw 50px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.eyebrow{color:var(--muted);font-size:13px}.top h1{font-size:27px;margin:3px 0 0;letter-spacing:-.8px}.profile{display:flex;align-items:center;gap:10px}.avatar{width:40px;height:40px;border-radius:50%;background:#e9e5ff;color:#5e51d8;display:grid;place-items:center;font-weight:800}.date{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.metric{min-height:140px;position:relative;overflow:hidden}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.metric-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#f0eeff;color:var(--purple);font-size:17px}.metric strong{display:block;font-size:27px;letter-spacing:-.8px;margin:15px 0 4px}.metric small{color:var(--muted)}.positive{color:var(--green)!important}.negative{color:var(--red)!important}
+.content{display:grid;grid-template-columns:1.35fr .85fr;gap:16px;margin-top:18px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.section-head h2{font-size:16px;margin:0}.sub{font-size:12px;color:var(--muted)}.budget-line{display:flex;justify-content:space-between;align-items:end;margin:15px 0 8px}.budget-line strong{font-size:23px}.progress{height:10px;background:#f0f1f6;border-radius:20px;overflow:hidden}.progress span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#6558e8,#9b8fff);width:0;transition:width .3s}.budget-foot{display:flex;justify-content:space-between;margin-top:9px;color:var(--muted);font-size:12px}.bars{height:160px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding:12px 5px 0;border-bottom:1px solid var(--line)}.bar-wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;flex:1}.bar{width:min(34px,70%);border-radius:8px 8px 2px 2px;background:#dedaff;min-height:4px;transition:height .3s}.bar.today{background:var(--purple)}.bar-wrap small{color:var(--muted);font-size:11px}.legend{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:12px}
+.lower{display:grid;grid-template-columns:1.35fr .85fr;gap:16px;margin-top:18px}.transactions{width:100%;border-collapse:collapse}.transactions th{text-align:left;color:var(--muted);font-size:11px;font-weight:600;padding:0 8px 12px}.transactions td{padding:13px 8px;border-top:1px solid var(--line);font-size:13px}.transactions td:last-child{text-align:right;font-weight:700}.txname{display:flex;align-items:center;gap:10px}.txicon{width:34px;height:34px;border-radius:11px;background:#f3f2ff;display:grid;place-items:center}.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#f2f1ff;color:#6459d8}.add-btn{background:var(--purple);color:white;padding:10px 15px;border-radius:10px;font-weight:650;box-shadow:0 5px 14px #6558e833}.add-btn:hover{background:#5145d0}.category-list{display:grid;gap:15px}.cat-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}.cat-row .txicon{width:32px;height:32px}.cat-name{font-size:13px;font-weight:650}.cat-track{height:5px;background:#f0f1f6;border-radius:10px;margin-top:6px;overflow:hidden}.cat-track span{height:100%;display:block;background:#8c81ed;border-radius:10px}.cat-amount{font-size:12px;font-weight:700}
+.modal-back{position:fixed;inset:0;background:#11152c88;display:none;place-items:center;padding:18px;z-index:5}.modal-back.show{display:grid}.modal{width:min(440px,100%);background:white;border-radius:20px;padding:24px;box-shadow:0 25px 80px #0003}.modal h2{margin:0 0 5px}.modal p{margin:0 0 18px;color:var(--muted);font-size:13px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;font-weight:650;color:#555e72}.field input,.field select{width:100%;border:1px solid #dfe3ed;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6558e81a}.modal-actions{display:flex;gap:9px;justify-content:end;margin-top:20px}.secondary{background:#f1f2f7;color:#50586a;padding:10px 15px;border-radius:10px}.empty{text-align:center;color:var(--muted);padding:28px 5px;font-size:13px}.toast{position:fixed;bottom:22px;right:22px;background:#20213b;color:white;padding:12px 17px;border-radius:12px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+ [hidden]{display:none!important}.page-title{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.page-title h1{font-size:27px;margin:3px 0 0;letter-spacing:-.8px}.goals-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.goal-card{min-height:220px}.goal-amount{display:flex;justify-content:space-between;align-items:end;margin:25px 0 10px}.goal-amount strong{font-size:30px;letter-spacing:-.8px}.goal-amount span{font-size:13px;color:var(--muted)}.goal-progress{height:12px;background:#f0f1f6;border-radius:20px;overflow:hidden}.goal-progress span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#1eaa78,#69d4aa);width:0;transition:width .3s}.goal-foot{display:flex;justify-content:space-between;margin-top:10px;color:var(--muted);font-size:12px}.goal-form{display:grid;align-content:start}.goal-form h2{font-size:16px;margin:0}.goal-form .field:first-of-type{margin-top:18px}.goal-history{margin-top:16px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.content,.lower{grid-template-columns:1fr}}@media(max-width:700px){.shell{grid-template-columns:1fr}.side{padding:14px 15px;gap:12px}.brand{padding:0}.nav-label,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 12px;font-size:12px}.nav button .ico{display:none}main{padding:22px 15px 35px}.top h1{font-size:23px}.grid{gap:10px}.card{padding:16px;border-radius:15px}.metric{min-height:125px}.metric strong{font-size:22px}.profile .date{display:none}.transactions th:nth-child(3),.transactions td:nth-child(3){display:none}}
+@media(max-width:700px){.goals-layout{grid-template-columns:1fr}.page-title{align-items:start;flex-direction:column}.page-title h1{font-size:23px}.goal-amount strong{font-size:26px}}
+body{background:radial-gradient(ellipse at 82% -10%,#ece9ff 0,transparent 34%),linear-gradient(180deg,#f7f8fc 0%,#f3f5fb 100%)}
+.side{background:linear-gradient(160deg,#19182f 0%,#252247 100%);box-shadow:8px 0 32px #211d3b0d}
+.logo{box-shadow:0 7px 18px #8272ff4d}
+.nav button{transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav button:hover{transform:translateX(2px)}
+.nav button.active{background:linear-gradient(100deg,#5044b9,#37315f);box-shadow:inset 3px 0 #b8afff}
+.side-note{border:1px solid #ffffff0d;line-height:1.55}
+.top h1,.page-title h1{font-weight:760}
+.grid{gap:18px}
+.card{border-color:#e9ecf5;border-radius:20px;box-shadow:0 12px 32px rgba(34,43,78,.055);transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(34,43,78,.085)}
+.metric::after{content:"";position:absolute;width:135px;height:135px;right:-46px;bottom:-70px;border-radius:50%;background:radial-gradient(circle,#ece9ff 0%,#f7f6ff 67%,transparent 68%);pointer-events:none}
+.metric-top,.metric strong,.metric small{position:relative;z-index:1}
+.metric strong{font-variant-numeric:tabular-nums}
+.metric:nth-child(2) .metric-icon{background:#fff0f2;color:#de6378}
+.metric:nth-child(3) .metric-icon{background:#eaf8f2;color:#1eaa78}
+.metric:nth-child(4) .metric-icon{background:#fff6e8;color:#d9942d}
+.section-head h2,.goal-form h2{letter-spacing:-.2px}
+.sub{line-height:1.55}
+.progress,.goal-progress{background:#f0f1f7}
+.bar{background:linear-gradient(180deg,#d9d4ff,#ebe9ff)}
+.bar.today{background:linear-gradient(180deg,#887cf2,#6558e8)}
+.transactions tbody tr{transition:background .16s ease}
+.transactions tbody tr:hover{background:#fafaff}
+.add-btn{background:linear-gradient(120deg,#7164ee,#5b4ed3);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.add-btn:hover{background:linear-gradient(120deg,#6558e8,#5145d0);transform:translateY(-1px);box-shadow:0 8px 18px #6558e83b}
+.add-btn:disabled{opacity:.55;cursor:wait;transform:none}
+.secondary{transition:background .18s ease}
+.secondary:hover{background:#e8e9f1}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8a7ff277;outline-offset:2px}
+.goal-card{background:linear-gradient(145deg,#fff 0%,#fcfbff 100%)}
+.goal-progress span{background:linear-gradient(90deg,#24ac7d,#73d7ab)}
+.goal-form{background:linear-gradient(155deg,#fff 0%,#fbfaff 100%)}
+.goal-form .add-btn{margin-top:5px}
+.page-title .add-btn{flex-shrink:0;white-space:nowrap}
+.toast{box-shadow:0 12px 32px #17172d2e}
+.account-area{display:flex;align-items:center;gap:8px}.account-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}.text-btn{background:transparent;color:var(--purple);padding:7px 9px;border-radius:8px;font-size:12px;font-weight:650}.text-btn:hover{background:#f0eeff}
+.setup-card{max-width:620px;margin:12vh auto;padding:32px}.setup-card h1{margin:8px 0;font-size:25px}.setup-card p{color:var(--muted);line-height:1.6}
+.auth-switch{background:transparent;color:var(--purple);padding:8px 0;font-size:13px;font-weight:650}
+@media(max-width:900px){.goals-layout{grid-template-columns:1fr}}
+@media(max-width:700px){.grid{gap:10px}.card{border-radius:16px}.top{align-items:flex-start}.goal-amount{margin-top:20px}.account-email{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand"><div class="logo">₹</div> PocketPilot</div>
+  <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+    <button class="active" data-view="dashboard"><span class="ico">▦</span>Overview</button>
+    <button data-view="transactions"><span class="ico">↕</span>Transactions</button>
+    <button data-view="budget"><span class="ico">◉</span>My budget</button>
+  </nav></div>
+  <div><div class="nav-label">YOUR MONEY</div><nav class="nav">
+    <button data-view="goals"><span class="ico">✧</span>Savings goals</button>
+  </nav></div>
+  <div class="side-note"><strong>You’ve got this.</strong>Small steps and honest tracking can make a real difference.</div>
+</aside>
+<main>
+<div id="dashboardPage">
+  <header class="top">
+    <div><div class="eyebrow">YOUR MONEY, YOUR WAY</div><h1 id="greeting">Good evening 👋</h1><div class="eyebrow">A little clarity goes a long way. Here’s your check-in.</div></div>
+    <div class="profile"><div class="date" id="todayDate"></div><div class="avatar" id="avatar">S</div><div class="account-area" id="accountArea" hidden><span class="account-email" id="accountEmail"></span><button class="text-btn" id="signOut">Sign out</button></div></div>
+  </header>
+  <section class="grid">
+    <article class="card metric"><div class="metric-top">Monthly allowance <span class="metric-icon">₹</span></div><strong id="allowance">₹8,000</strong><small>Your planned monthly budget</small></article>
+    <article class="card metric"><div class="metric-top">Total spent <span class="metric-icon">↗</span></div><strong id="spent">₹0</strong><small id="spentNote">This month so far</small></article>
+    <article class="card metric"><div class="metric-top">Money left <span class="metric-icon">◈</span></div><strong id="left">₹8,000</strong><small>Keep a little for later</small></article>
+    <article class="card metric"><div class="metric-top">Savings <span class="metric-icon">✦</span></div><strong id="saved">₹0</strong><small id="savedNote">Your savings goal progress</small></article>
+  </section>
+  <section class="content">
+    <article class="card">
+      <div class="section-head"><div><h2>Monthly budget</h2><div class="sub">Stay on top of your spending</div></div><button class="add-btn" id="editBudget">Edit budget</button></div>
+      <div class="budget-line"><div><div class="sub">You've used</div><strong id="budgetUsed">₹0</strong></div><div class="sub" id="budgetPercent">0% used</div></div>
+      <div class="progress"><span id="budgetProgress"></span></div>
+      <div class="budget-foot"><span id="budgetSpent">₹0 spent</span><span id="budgetRemain">₹8,000 remaining</span></div>
+    </article>
+    <article class="card">
+      <div class="section-head"><div><h2>Spending snapshot</h2><div class="sub">Your last 7 days</div></div><span class="pill">WEEK</span></div>
+      <div class="bars" id="weeklyBars"></div><div class="legend"><span>Daily spend</span><span id="weeklyTotal">₹0 this week</span></div>
+    </article>
+  </section>
+  <section class="lower">
+    <article class="card">
+      <div class="section-head"><div><h2>Recent transactions</h2><div class="sub">Every rupee has a story</div></div><button class="add-btn" id="addExpense">+ Add an expense</button></div>
+      <div style="overflow-x:auto"><table class="transactions"><thead><tr><th>DETAILS</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th></tr></thead><tbody id="txBody"></tbody></table></div>
+    </article>
+    <article class="card">
+      <div class="section-head"><div><h2>Where it goes</h2><div class="sub">Spending by category this month</div></div></div>
+      <div class="category-list" id="categoryList"></div>
+    </article>
+  </section>
+</div>
+  <section id="goalsPage" hidden>
+    <header class="page-title">
+      <div><div class="eyebrow">YOUR MONEY, YOUR MILESTONES</div><h1>Savings goals</h1><div class="eyebrow">A laptop, a trip, a little breathing room—start wherever you are.</div></div>
+      <button class="add-btn" id="goalsEditBudget">Edit savings goal</button>
+    </header>
+    <div class="goals-layout">
+      <article class="card goal-card">
+        <div class="section-head"><div><h2>Your progress</h2>        <div class="sub">Every little bit counts. Look how far you’ve come.</div></div><span class="metric-icon">✦</span></div>
+        <div class="goal-amount"><strong id="goalsSaved">₹0</strong><span id="goalsTarget">of ₹2,000</span></div>
+        <div class="goal-progress"><span id="goalsProgress"></span></div>
+        <div class="goal-foot"><span id="goalsRemaining">₹2,000 to go</span><span id="goalsPercent">0%</span></div>
+      </article>
+      <form class="card goal-form" id="contributionForm">
+        <h2>Add a savings contribution</h2>
+        <p class="sub">No pressure—add what you can, whenever you can.</p>
+        <div class="field"><label for="contributionAmount">Amount (₹)</label><input id="contributionAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250"></div>
+        <div class="field"><label for="contributionDate">Date</label><input id="contributionDate" type="date" required></div>
+        <button class="add-btn" id="contributionSubmit" type="submit">Save contribution</button>
+      </form>
+    </div>
+    <article class="card goal-history">
+      <div class="section-head"><div><h2>Contribution history</h2><div class="sub">Your savings contributions, newest first</div></div></div>
+      <div style="overflow-x:auto"><table class="transactions"><thead><tr><th>DATE</th><th>AMOUNT</th></tr></thead><tbody id="contributionBody"></tbody></table></div>
+    </article>
+  </section>
+  <section id="setupRequired" class="card setup-card" hidden>
+    <div class="eyebrow">ONE LAST SETUP STEP</div>
+    <h1>Connect your savings securely</h1>
+    <p>This site needs its Supabase project URL and public anon key. Add <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> to the Netlify environment, then redeploy. Your database must use the included row-level security policies.</p>
+  </section>
+</main>
+</div>
+<div class="modal-back" id="expenseModal"><form class="modal" id="expenseForm"><h2>Add an expense</h2><p>Log it now. Future-you will thank you.</p>
+  <div class="field"><label for="title">What did you spend on?</label><input id="title" required maxlength="45" placeholder="e.g. Canteen lunch"></div>
+  <div class="field"><label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" step="0.01" required placeholder="120"></div>
+  <div class="field"><label for="category">Category</label><select id="category"><option>Food</option><option>Travel</option><option>College</option><option>Shopping</option><option>Recharge</option><option>Entertainment</option><option>Other</option></select></div>
+  <div class="field"><label for="spentDate">Date</label><input id="spentDate" type="date" required></div>
+  <div class="modal-actions"><button type="button" class="secondary" id="cancelExpense">Cancel</button><button class="add-btn" type="submit">Save expense</button></div>
+</form></div>
+<div class="modal-back" id="budgetModal"><form class="modal" id="budgetForm"><h2>Set your monthly budget</h2><p>Use your allowance, scholarship, or part-time income as a guide.</p>
+  <div class="field"><label for="budgetInput">Monthly allowance (₹)</label><input id="budgetInput" type="number" min="0" step="1" required></div>
+  <div class="field"><label for="goalInput">Savings goal (₹)</label><input id="goalInput" type="number" min="0" step="1" required></div>
+  <div class="modal-actions"><button type="button" class="secondary" id="cancelBudget">Cancel</button><button class="add-btn" type="submit">Save budget</button></div>
+</form></div>
+<div class="modal-back" id="authModal"><form class="modal" id="authForm">
+  <h2 id="authTitle">Welcome back</h2><p id="authDescription">Sign in to see your personal PocketPilot dashboard.</p>
+  <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
+  <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+  <div class="modal-actions"><button class="add-btn" id="authSubmit" type="submit">Sign in</button></div>
+  <button class="auth-switch" id="authToggle" type="button">New here? Create an account</button>
+</form></div>
+<div class="toast" id="toast"></div>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const defaults={budget:8000,goal:2000,transactions:[],contributions:[]};
+let data={...defaults};
+const $=id=>document.getElementById(id);
+const config=window.POCKETPILOT_CONFIG||{};
+const supabaseEnabled=Boolean(config.supabaseUrl&&config.supabaseAnonKey);
+const localMode=['localhost','127.0.0.1'].includes(location.hostname);
+let supabaseClient=null,currentUser=null,authMode='signin';
+if(supabaseEnabled){
+ if(!window.supabase||!window.supabase.createClient)throw new Error('Supabase client did not load.');
+ supabaseClient=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey);
+}
+const rupees=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const icons={Food:'🍜',Travel:'🚌',College:'📚',Shopping:'🛍️',Recharge:'📱',Entertainment:'🎬',Other:'✨'};
+const today=new Date(); const iso=d=>{let x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+$('todayDate').textContent=today.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+$('greeting').textContent=(today.getHours()<12?'Good morning':today.getHours()<17?'Good afternoon':'Good evening')+' 👋';
+$('spentDate').value=iso(today);
+$('contributionDate').value=iso(today);
+function checkSupabaseError(error){if(error)throw new Error(error.message||'Could not connect to your account data.')}
+async function supabaseState(){
+ const userId=currentUser.id;
+ let {data:settings,error}=await supabaseClient.from('settings').select('budget,goal').eq('user_id',userId).maybeSingle();
+ checkSupabaseError(error);
+ if(!settings){
+  const result=await supabaseClient.from('settings').upsert({user_id:userId},{onConflict:'user_id'}).select('budget,goal').single();
+  checkSupabaseError(result.error);settings=result.data;
+ }
+ const [txResult,savingsResult]=await Promise.all([
+  supabaseClient.from('transactions').select('id,title,amount,category,spent_date').eq('user_id',userId).order('spent_date',{ascending:false}).order('id',{ascending:false}),
+  supabaseClient.from('savings_contributions').select('id,amount,contributed_date').eq('user_id',userId).order('contributed_date',{ascending:false}).order('id',{ascending:false})
+ ]);
+ checkSupabaseError(txResult.error);checkSupabaseError(savingsResult.error);
+ return {
+  budget:Number(settings.budget),goal:Number(settings.goal),
+  transactions:txResult.data.map(t=>({id:t.id,title:t.title,amount:Number(t.amount),category:t.category,date:t.spent_date})),
+  contributions:savingsResult.data.map(c=>({id:c.id,amount:Number(c.amount),date:c.contributed_date}))
+ };
+}
+async function api(path,options){
+ if(!supabaseEnabled){
+  if(!localMode)throw new Error('This site needs Supabase configuration before it can load data.');
+  const response=await fetch(path,options),body=await response.json();
+  if(!response.ok)throw new Error(body.error||'The request could not be completed.');
+  return body;
+ }
+ if(!currentUser)throw new Error('Sign in to access your PocketPilot data.');
+ const payload=options&&options.body?JSON.parse(options.body):{};
+ let result;
+ if(path==='/api/state'&&(!options||!options.method))return supabaseState();
+ if(path==='/api/transactions'&&options.method==='POST'){
+  result=await supabaseClient.from('transactions').insert({user_id:currentUser.id,title:payload.title,amount:payload.amount,category:payload.category,spent_date:payload.date});
+ }else if(path==='/api/savings'&&options.method==='POST'){
+  result=await supabaseClient.from('savings_contributions').insert({user_id:currentUser.id,amount:payload.amount,contributed_date:payload.date});
+ }else if(path==='/api/budget'&&options.method==='PUT'){
+  result=await supabaseClient.from('settings').upsert({user_id:currentUser.id,budget:payload.budget,goal:payload.goal},{onConflict:'user_id'});
+ }else{
+  throw new Error('Unsupported request.');
+ }
+ checkSupabaseError(result.error);
+ return supabaseState();
+}
+async function loadData(){data=await api('/api/state');render()}
+function setDataControls(enabled){
+ ['addExpense','editBudget','goalsEditBudget','contributionAmount','contributionDate','contributionSubmit'].forEach(id=>$(id).disabled=!enabled);
+}
+function setAuthSession(session,dataLoaded){
+ currentUser=session?session.user:null;
+ $('authModal').classList.toggle('show',supabaseEnabled&&!currentUser);
+ $('accountArea').hidden=!(supabaseEnabled&&currentUser);
+ $('accountEmail').textContent=currentUser?currentUser.email:'';
+ $('avatar').textContent=currentUser&&currentUser.email?currentUser.email.charAt(0).toUpperCase():'S';
+ setDataControls((localMode&&!supabaseEnabled)||Boolean(currentUser&&dataLoaded));
+}
+async function initializeApp(){
+ if(!supabaseEnabled){
+  if(!localMode){$('dashboardPage').hidden=true;$('goalsPage').hidden=true;$('setupRequired').hidden=false;return}
+  setDataControls(false);await loadData();setDataControls(true);return;
+ }
+ const {data:sessionData,error}=await supabaseClient.auth.getSession();
+ checkSupabaseError(error);setAuthSession(sessionData.session,false);
+ if(sessionData.session){await loadData();setDataControls(true)}
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  const previousUserId=currentUser?currentUser.id:null,nextUserId=session&&session.user?session.user.id:null;setAuthSession(session,nextUserId===previousUserId&&Boolean(nextUserId));
+  if(event==='SIGNED_OUT'){data={...defaults};render();return}
+  if(session&&session.user.id!==previousUserId)setTimeout(async()=>{try{await loadData();setDataControls(true)}catch(error){toast(error.message)}},0);
+ });
+}
+function monthTx(){return data.transactions.filter(t=>{let d=new Date(t.date+'T12:00:00');return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()})}
+function render(){
+ const tx=monthTx(),spent=tx.reduce((s,t)=>s+t.amount,0),left=data.budget-spent,saved=(data.contributions||[]).reduce((s,c)=>s+c.amount,0);
+ $('allowance').textContent=rupees(data.budget);$('spent').textContent=rupees(spent);$('left').textContent=rupees(left);$('left').className=left<0?'negative':'';
+ $('saved').textContent=rupees(saved);$('savedNote').textContent='Goal: '+rupees(data.goal);
+ $('budgetUsed').textContent=rupees(spent);$('budgetPercent').textContent=Math.round(data.budget?spent/data.budget*100:0)+'% used';
+ $('budgetProgress').style.width=Math.min(100,data.budget?spent/data.budget*100:0)+'%';
+ $('budgetSpent').textContent=rupees(spent)+' spent';$('budgetRemain').textContent=rupees(left)+' remaining';
+ const sorted=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,8);
+ $('txBody').innerHTML=sorted.length?sorted.map(t=>`<tr><td><div class="txname"><span class="txicon">${icons[t.category]||'✨'}</span><strong>${esc(t.title)}</strong></div></td><td><span class="pill">${esc(t.category)}</span></td><td>${new Date(t.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</td><td class="negative">−${rupees(t.amount)}</td></tr>`).join(''):'<tr><td colspan="4"><div class="empty">Nothing to track just yet. Add your first expense whenever you’re ready ✨</div></td></tr>';
+ const sums={};tx.forEach(t=>sums[t.category]=(sums[t.category]||0)+t.amount);
+ const cats=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+ $('categoryList').innerHTML=cats.length?cats.map(([c,v])=>`<div class="cat-row"><span class="txicon">${icons[c]||'✨'}</span><div><div class="cat-name">${esc(c)}</div><div class="cat-track"><span style="width:${spent?Math.min(100,v/spent*100):0}%"></span></div></div><span class="cat-amount">${rupees(v)}</span></div>`).join(''):'<div class="empty">Your category picture will show up after your first expense.</div>';
+ const days=[];for(let i=6;i>=0;i--){let d=new Date(today);d.setDate(today.getDate()-i);let key=iso(d),v=data.transactions.filter(t=>t.date===key).reduce((s,t)=>s+t.amount,0);days.push({key,label:d.toLocaleDateString('en-IN',{weekday:'short'}),v})}
+ const max=Math.max(1,...days.map(d=>d.v));$('weeklyBars').innerHTML=days.map((d,i)=>`<div class="bar-wrap"><div class="bar ${i===6?'today':''}" title="${rupees(d.v)}" style="height:${Math.max(3,d.v/max*112)}px"></div><small>${d.label}</small></div>`).join('');
+ $('weeklyTotal').textContent=rupees(days.reduce((s,d)=>s+d.v,0))+' this week';
+ renderSavings();
+}
+function renderSavings(){
+ const contributions=data.contributions||[],saved=contributions.reduce((sum,c)=>sum+c.amount,0),goal=data.goal,percent=goal?Math.round(saved/goal*100):0;
+ $('goalsSaved').textContent=rupees(saved);$('goalsTarget').textContent='of '+rupees(goal);
+ $('goalsProgress').style.width=Math.min(100,goal?saved/goal*100:0)+'%';
+ $('goalsRemaining').textContent=goal?(saved>=goal?'Goal reached!':rupees(goal-saved)+' to go'):'Set a savings goal to track progress';
+ $('goalsPercent').textContent=goal?percent+'%':'—';
+ $('contributionBody').innerHTML=contributions.length?contributions.map(c=>`<tr><td>${new Date(c.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</td><td class="positive">+${rupees(c.amount)}</td></tr>`).join(''):'<tr><td colspan="2"><div class="empty">No contributions yet. Add one to start building your savings ✨</div></td></tr>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function modal(id,show){$(id).classList.toggle('show',show)}
+$('addExpense').onclick=()=>modal('expenseModal',true);$('cancelExpense').onclick=()=>modal('expenseModal',false);
+$('expenseModal').onclick=e=>{if(e.target===$('expenseModal'))modal('expenseModal',false)};
+$('expenseForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button[type="submit"]');button.disabled=true;try{data=await api('/api/transactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('title').value.trim(),amount:$('amount').value,category:$('category').value,date:$('spentDate').value})});render();e.target.reset();$('spentDate').value=iso(today);modal('expenseModal',false);toast('Expense saved. Nice work!')}catch(error){toast(error.message)}finally{button.disabled=false}};
+$('editBudget').onclick=()=>{$('budgetInput').value=data.budget;$('goalInput').value=data.goal;modal('budgetModal',true)};
+$('cancelBudget').onclick=()=>modal('budgetModal',false);$('budgetModal').onclick=e=>{if(e.target===$('budgetModal'))modal('budgetModal',false)};
+$('budgetForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button[type="submit"]');button.disabled=true;try{data=await api('/api/budget',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({budget:$('budgetInput').value,goal:$('goalInput').value})});render();modal('budgetModal',false);toast('Your budget was updated')}catch(error){toast(error.message)}finally{button.disabled=false}};
+$('goalsEditBudget').onclick=()=>{$('budgetInput').value=data.budget;$('goalInput').value=data.goal;modal('budgetModal',true)};
+$('contributionForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button[type="submit"]');button.disabled=true;try{data=await api('/api/savings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:$('contributionAmount').value,date:$('contributionDate').value})});render();e.target.reset();$('contributionDate').value=iso(today);toast('Savings contribution added!')}catch(error){toast(error.message)}finally{button.disabled=false}};
+$('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;try{const credentials={email:$('authEmail').value.trim(),password:$('authPassword').value};const result=authMode==='signup'?await supabaseClient.auth.signUp(credentials):await supabaseClient.auth.signInWithPassword(credentials);checkSupabaseError(result.error);if(authMode==='signup'&&!result.data.session)toast('Check your email to confirm your new account.')}catch(error){toast(error.message)}finally{button.disabled=false}};
+$('authToggle').onclick=()=>{authMode=authMode==='signin'?'signup':'signin';$('authTitle').textContent=authMode==='signup'?'Create your account':'Welcome back';$('authDescription').textContent=authMode==='signup'?'Your budget and savings stay private to your account.':'Sign in to see your personal PocketPilot dashboard.';$('authSubmit').textContent=authMode==='signup'?'Create account':'Sign in';$('authPassword').autocomplete=authMode==='signup'?'new-password':'current-password';$('authToggle').textContent=authMode==='signup'?'Already have an account? Sign in':'New here? Create an account'};
+$('signOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message)};
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');let view=b.dataset.view;$('goalsPage').hidden=view!=='goals';$('dashboardPage').hidden=view==='goals';if(view==='transactions')document.querySelector('.lower').scrollIntoView({behavior:'smooth'});else if(view==='budget')document.querySelector('.content').scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'})});
+setDataControls(false);
+initializeApp().catch(error=>{setDataControls(false);toast(error.message)});
+</script>
+</body>
+</html>
