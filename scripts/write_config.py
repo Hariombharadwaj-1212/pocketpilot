@@ -8,12 +8,12 @@ CONFIG_PATH = ROOT / "static" / "config.js"
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
 SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "").strip()
 
-if not SUPABASE_URL or not SUPABASE_ANON_KEY:
+if bool(SUPABASE_URL) != bool(SUPABASE_ANON_KEY):
     raise SystemExit(
-        "Set SUPABASE_URL and SUPABASE_ANON_KEY in the Netlify environment."
+        "Set both SUPABASE_URL and SUPABASE_ANON_KEY, or leave both unset."
     )
 
-if not SUPABASE_URL.startswith("https://"):
+if SUPABASE_URL and not SUPABASE_URL.startswith("https://"):
     raise SystemExit("SUPABASE_URL must use HTTPS.")
 
 config = {

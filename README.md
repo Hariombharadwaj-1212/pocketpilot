@@ -29,7 +29,7 @@ The hosted site uses Supabase Authentication and a cloud PostgreSQL database. Ea
 
 The anon key is designed for browser use and is protected by the database policies. **Never put a Supabase service-role key in the browser or either host's build variables.** Keep email confirmation enabled if you want to verify new accounts.
 
-The repository does not contain Supabase credentials. A deploy will stop with a clear error if either required environment variable is missing.
+The repository does not contain Supabase credentials. If both variables are unset, the site deploys to a setup-required screen; its account, budget, and savings features remain unavailable until Supabase is configured. If only one variable is set, the build fails with a clear error.
 
 ## What it does
 
