@@ -4,5 +4,6 @@ __pycache__/
 .env.*
 !.env.example
 .netlify/
+.vercel/
 data/
 static/config.js
