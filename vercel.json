@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 scripts/write_config.py",
+  "outputDirectory": "static",
+  "cleanUrls": true
+}

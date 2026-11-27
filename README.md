@@ -14,21 +14,22 @@ Open <http://127.0.0.1:8000>. Press `Ctrl+C` to stop the server. Local data is s
 
 Local mode is for one person on one computer. It has no sign-in and must not be exposed to the public internet.
 
-## Deploy to Netlify with Supabase
+## Deploy to Netlify or Vercel with Supabase
 
 The hosted site uses Supabase Authentication and a cloud PostgreSQL database. Each signed-in user can access only their own rows; row-level security is defined in `supabase/schema.sql`.
 
 1. Create a Supabase project.
 2. In the Supabase SQL Editor, run the contents of [`supabase/schema.sql`](supabase/schema.sql).
-3. In Supabase Authentication settings, set the Site URL to your Netlify URL and add that URL to the allowed redirect URLs.
-4. In Netlify, import the GitHub repository and set these build environment variables:
+3. Import the GitHub repository as a new project in Netlify and/or Vercel. The checked-in configuration builds the static site from `static/`.
+4. In each host's project settings, add these environment variables for the production deployment (and previews if needed):
    - `SUPABASE_URL` — the project URL from Supabase.
    - `SUPABASE_ANON_KEY` — the public/anon key from Supabase.
-5. Deploy. The Netlify build writes `static/config.js` from those environment variables. That generated file is ignored by Git.
+5. In Supabase Authentication settings, set the Site URL to your preferred production URL and add both deployed site URLs to the allowed redirect URLs.
+6. Deploy. Netlify and Vercel run `scripts/write_config.py` to generate `static/config.js` from the environment variables. That generated file is ignored by Git.
 
-The anon key is designed for browser use and is protected by the database policies. **Never put a Supabase service-role key in the browser or Netlify build variables used by this frontend.** Keep email confirmation enabled if you want to verify new accounts.
+The anon key is designed for browser use and is protected by the database policies. **Never put a Supabase service-role key in the browser or either host's build variables.** Keep email confirmation enabled if you want to verify new accounts.
 
-The repository does not contain Supabase credentials. A Netlify deploy will stop with a clear error if either required environment variable is missing.
+The repository does not contain Supabase credentials. A deploy will stop with a clear error if either required environment variable is missing.
 
 ## What it does
 
